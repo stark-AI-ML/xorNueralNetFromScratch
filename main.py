@@ -1,5 +1,5 @@
-from activations import relu, sigmoid
-from forward import initialize_weights
+from activation import relu, sigmoid
+
 from forward import forward_layer
 
 
@@ -62,8 +62,8 @@ hidden_weights = [
 ]
 
 hidden_bias = [
-    random.uniform(-1, 1),
-    random.uniform(-1, 1)
+    [random.uniform(-1, 1)],
+    [random.uniform(-1, 1)]
 ]
 
 # Output layer (2 hidden neurons -> 1 output neuron)
@@ -73,30 +73,53 @@ output_weights = [
 ]
 
 output_bias = [
-    random.uniform(-1, 1)
+    [random.uniform(-1, 1)]
 ]
+
+
+def mse_loss(actual, predicted):
+    return 0.5 * (actual - predicted) ** 2
 
 
 # FORWARD PASS
 
 
+# def transformInput(inputs):
+
+#     arr = [
+#         [inputs[0]], 
+#         [inputs[1]], 
+#     ]
+
+#     print("input : ",  arr, "\n" , 
+#           "dimension of transformed input : ",  len(arr))
+#     return arr
+
+
+total_loss = 0
 for inputs, expected in zip(X, Y):
 
-    hidden_output = forward_layer(
-        inputs,
+    z1_matrix, activation1_matrix = forward_layer(
+        [inputs],
         hidden_weights,
         hidden_bias,
         relu
     )
 
-    prediction = forward_layer(
-        hidden_output,
+    z2_matrix, activation2_matrix = forward_layer(
+        activation1_matrix,
         output_weights,
         output_bias,
         sigmoid
     )
 
+    loss = mse_loss(expected, activation2_matrix[0][0])
+    total_loss += loss
     print("--------------------------------")
     print("Input      :", inputs)
     print("Expected   :", expected)
-    print("Prediction :", prediction)
+    print("z2_matrix, final output without activation ", z2_matrix)
+    print("Prediction :", activation2_matrix)
+    print("loss :", loss)
+
+print("total_loss :  " , total_loss)

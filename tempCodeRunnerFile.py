@@ -1,2 +1,1 @@
-if(N): 
-                #     result +=  bias[i]
+from forward import initialize_weights

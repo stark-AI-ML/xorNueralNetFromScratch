@@ -14,7 +14,7 @@ def check_dim(mat):
     print(len(mat))      # Number of rows
     print(len(mat[0]))   # Number of columns
 
-def mult(A, B, bias, fx):
+def multAndBias(A, B, bias):
     if len(A[0]) != len(B):
         raise ValueError("Invalid dimensions! Columns of A must equal rows of B.")
 
@@ -33,23 +33,34 @@ def mult(A, B, bias, fx):
                 result[i][j] += A[i][k] * B[k][j]
                
             result[i][j] = result[i][j] + bias[i][0]
-            result[i][j] = fx(result[i][j])
+            # result[i][j] = fx(result[i][j])  // well we need z = w1x1 + w2x2 + bias later i.e each o/p [[matval]]
+            #  for dL/dz 
 
     print(f"Result shape: {len(result)}x{len(result[0])}")
     print(result)
     return result
 
+def applyActivation(A, fx):
+    M = len(A)
+    N = len(A[0])
+    for i in range(M):
+        for j in range(N):
+            A[i][j] = fx(A[i][j])
+
+    return A
 
 def forward_layer(nuerons_val, hidden_weights, bias, fx):
 
-    rows = len(nuerons_val)
-    columns = len(hidden_weights[0])
+    # rows = len(nuerons_val)
+    # columns = len(hidden_weights[0])
 
     #  nuerons shape : [1,2] , weight shape : [2,2] || [2,1]
 
-    output_mat = mult(nuerons_val, hidden_weights, bias,fx)
-    print(output_mat)
-    return output_mat
+    z_matrix = multAndBias(nuerons_val, hidden_weights, bias)
+    activation_matrix = applyActivation(z_matrix,fx)
+    print(z_matrix)
+
+    return z_matrix, activation_matrix
 
 
 
