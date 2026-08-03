@@ -43,11 +43,16 @@ def multAndBias(A, B, bias):
 def applyActivation(A, fx):
     M = len(A)
     N = len(A[0])
-    for i in range(M):
-        for j in range(N):
-            A[i][j] = fx(A[i][j])
 
-    return A
+    activated = []
+
+    for i in range(M):
+        row = []
+        for j in range(N):
+            row.append(fx(A[i][j]))
+        activated.append(row)
+
+    return activated
 
 def forward_layer(nuerons_val, hidden_weights, bias, fx):
 

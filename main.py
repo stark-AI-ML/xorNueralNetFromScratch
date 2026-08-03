@@ -77,6 +77,13 @@ output_bias = [
 ]
 
 
+print("============= Weight and biases =================")
+print("hidden weight & bias")
+print(hidden_weights, "\n", hidden_bias)
+print("output weight and bias")
+print(output_weights, "\n", output_bias)
+print("==================================================")
+
 def mse_loss(actual, predicted):
     return 0.5 * (actual - predicted) ** 2
 
@@ -99,6 +106,7 @@ def mse_loss(actual, predicted):
 total_loss = 0
 for inputs, expected in zip(X, Y):
 
+#  well here is the thing if you have inputs like this [0,0] , [0,1] i.e binary output and input so 
     z1_matrix, activation1_matrix = forward_layer(
         [inputs],
         hidden_weights,
@@ -113,7 +121,11 @@ for inputs, expected in zip(X, Y):
         sigmoid
     )
 
+#  mean square of each loss  and then caluclating summation of it 
     loss = mse_loss(expected, activation2_matrix[0][0])
+
+    #  summation of all losses : i.e total loss : 
+
     total_loss += loss
     print("--------------------------------")
     print("Input      :", inputs)
@@ -123,3 +135,4 @@ for inputs, expected in zip(X, Y):
     print("loss :", loss)
 
 print("total_loss :  " , total_loss)
+
