@@ -1,107 +1,143 @@
+from activation import sigmoid
 
-def nueron(x1, x2, w1, w2, bias): 
-    """ calculating : 
-     
-        z = w1*x1 + w2*x2 + bias 
+
+def neuron(x1, x2, w1, w2, bias):
     """
+    Calculate the weighted sum for one neuron:
 
-    z = w1*x1 + w2*x2 + bias
-
-    return z;
+        z = w1*x1 + w2*x2 + bias
+    """
+    z = w1 * x1 + w2 * x2 + bias
+    return z
 
 
 def check_dim(mat):
-    print(len(mat))      # Number of rows
-    print(len(mat[0]))   # Number of columns
+    print(f"Shape: {len(mat)} x {len(mat[0])}")
 
-def multAndBias(A, B, bias):
+
+def matrix_multiply(A, B):
+    """
+    Matrix multiplication:
+
+        A: M x N
+        B: N x P
+        result: M x P
+    """
+
     if len(A[0]) != len(B):
-        raise ValueError("Invalid dimensions! Columns of A must equal rows of B.")
+        raise ValueError(
+            "Invalid dimensions: columns of A "
+            "must equal rows of B."
+        )
 
-   
-    M = len(A)       
-    N = len(A[0])    
-    P = len(B[0])    
+    M = len(A)       # rows of A
+    N = len(A[0])    # columns of A / rows of B
+    P = len(B[0])    # columns of B
 
-   
     result = [[0 for _ in range(P)] for _ in range(M)]
 
-   
-    for i in range(M):          
-        for j in range(P):      
-            for k in range(N):  
+    for i in range(M):
+        for j in range(P):
+            for k in range(N):
                 result[i][j] += A[i][k] * B[k][j]
-               
-            result[i][j] = result[i][j] + bias[i][0]
-            # result[i][j] = fx(result[i][j])  // well we need z = w1x1 + w2x2 + bias later i.e each o/p [[matval]]
-            #  for dL/dz 
 
-    print(f"Result shape: {len(result)}x{len(result[0])}")
-    print(result)
     return result
 
-def applyActivation(A, fx):
-    M = len(A)
-    N = len(A[0])
 
-    activated = []
+def add_bias(Z, bias):
+  
 
-    for i in range(M):
+    if len(bias) != 1:
+        raise ValueError("Bias should have exactly one row.")
+
+    if len(Z[0]) != len(bias[0]):
+        raise ValueError(
+            "Number of bias values must equal "
+            "number of neurons."
+        )
+
+    result = []
+
+
+
+    for i in range(len(Z)):
         row = []
-        for j in range(N):
-            row.append(fx(A[i][j]))
-        activated.append(row)
 
-    return activated
+        for j in range(len(Z[0])):
+            row.append(Z[i][j] + bias[0][j])
 
+        result.append(row)
 
-
-
-
-
-def forward_layer(nuerons_val, hidden_weights, bias, fx):
-
-    # rows = len(nuerons_val)
-    # columns = len(hidden_weights[0])
-
-    #  nuerons shape : [1,2] , weight shape : [2,2] || [2,1]
-
-    z_matrix = multAndBias(nuerons_val, hidden_weights, bias)
-    
-    activation_matrix = applyActivation(z_matrix,fx)
-    print(z_matrix)
-
-    return z_matrix, activation_matrix
+    return result
 
 
 
-#  testing my matrices and bias addtion nothing else usecase of this
+
+def apply_activation(A, fx):
+    """
+    Apply activation function to every value.
+    """
+
+    result = []
+
+    for row in A:
+        result.append([
+            fx(value)
+            for value in row
+        ])
+
+    return result
 
 
-# from activation import relu
+def mult_and_bias(X, W, bias):
+    """
+    Calculate:
+
+        Z = X @ W + bias
+    """
+
+    Z = matrix_multiply(X, W)
+    Z = add_bias(Z, bias)
+
+    return Z
 
 
+def forward_layer(X, W, bias, fx):
+    """
+    Forward pass through one neural-network layer.
 
-# matA = [
-#     [0], 
-#     [0]
-# ]
+        Z = X @ W + bias
+        A = activation(Z)
 
-# matB = [
-#     [1, 2], 
-#     [3, 4]
-# ]
+    Returns:
+        Z, A
+    """
 
-# bias = [
-#     [5], 
-#     [10]
-# ]
+    Z = mult_and_bias(X, W, bias)
+    A = apply_activation(Z, fx)
 
-# data = forward_layer(matB, matA, bias, relu)
+    return Z, A
 
-# print("data : ",  data); 
 
-    
-            
+# Test ------------------------------
 
-    
+# One input sample with two input features
+X = [
+    [0, 0]
+]
+
+# 2 inputs -> 2 neurons
+W = [
+    [1, 2],
+    [3, 4]
+]
+
+# One bias for each neuron
+bias = [
+    [5, 10]
+]
+
+Z, A = forward_layer(X, W, bias, sigmoid)
+
+print("Z =", Z)
+print("A =", A)

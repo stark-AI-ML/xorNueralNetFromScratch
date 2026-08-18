@@ -111,21 +111,38 @@ def backward(
     dL_da2 = mse_derivative(expected,a2[0][0])
     da2_dz2 = activation_derveative(z2[0][0])
     dz2_dw5 = a1[0][0]
-    
+
+    # calculating gradient descent ( the rate of change in loss (how fast/slow  we loss is (steepness in graph)))
 
     dw5_dL = dL_da2 * da2_dz2 * dz2_dw5
-
     output_weights[0][0] = output_weights[0][0] - (learning_rate*dw5_dL)
 
-    output_weights[0][0] -= learning_rate * dW2[0][0]
 
 
-    # dL/dw6 = da2/dz2 * dz2/dw6 * dw6/dL
-    output_weights[1][0] -= learning_rate * dW2[1][0]
 
-    # Output bias
+    # dL/dw6 = da2/dz2 * dz2/dw6 * dw6/dL (as we know this nueron has only output layer  so dL_da2 and da2_dz2 will be same for w5 and w6)
+    dz2_dw6 = a1[0][1]
+    dw6_dL = dL_da2 * da2_dz2 * dz2_dw6
 
-    output_bias[0][0] -= learning_rate * db2
+    output_weights[0][1] = output_weights[0][1] - (learning_rate*dw6_dL)
+    
+
+    # Output bias : 
+
+    # b2New = b2Old  - learning_rate * dL/db2 
+
+    # dL/db2 ---> rate of change in Loss wrt b2 ---> 
+
+    # dL/db2 -----> b2 → z2 → a2 → L
+
+    # dL/db2 = dL/da2 * da2/dz2 * db2/dz2   for eqn = z2 = w1*x1 + w2*x2 + b2
+
+    # we know dL/da2 & da2/dz2, and here db2/dz2 = 1; 
+
+    dL_db2 = dL_da2*da2_dz2*1
+
+
+    output_bias[0][0] = output_bias - (learning_rate * dL_db2)
 
 
 
