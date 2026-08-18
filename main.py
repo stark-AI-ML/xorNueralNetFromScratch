@@ -2,7 +2,7 @@ from activation import relu, sigmoid
 
 from forward import forward_layer
 
-
+from backpropogation import backward
 
 # XOR DATASET
 
@@ -102,16 +102,22 @@ def mse_loss(actual, predicted):
 #           "dimension of transformed input : ",  len(arr))
 #     return arr
 
+learning_rate = 0.1
+
 
 total_loss = 0
+
+
+# taking random input say (0 , 1)
 for inputs, expected in zip(X, Y):
 
-#  well here is the thing if you have inputs like this [0,0] , [0,1] i.e binary output and input so 
+    # FORWARD PASS
+
     z1_matrix, activation1_matrix = forward_layer(
         [inputs],
         hidden_weights,
         hidden_bias,
-        relu
+        sigmoid
     )
 
     z2_matrix, activation2_matrix = forward_layer(
@@ -121,18 +127,43 @@ for inputs, expected in zip(X, Y):
         sigmoid
     )
 
-#  mean square of each loss  and then caluclating summation of it 
-    loss = mse_loss(expected, activation2_matrix[0][0])
+    prediction = activation2_matrix[0][0]
 
-    #  summation of all losses : i.e total loss : 
+    # LOSS
+    
 
-    total_loss += loss
-    print("--------------------------------")
-    print("Input      :", inputs)
-    print("Expected   :", expected)
-    print("z2_matrix, final output without activation ", z2_matrix)
-    print("Prediction :", activation2_matrix)
-    print("loss :", loss)
+    loss = mse_loss(
+        expected,
+        prediction
+    )
 
-print("total_loss :  " , total_loss)
+    # total_loss += loss
+    # BACKPROPAGATION
+    
 
+    hidden_weights, output_weights, hidden_bias, output_bias =   backward(
+        inputs,
+        expected,
+        z1_matrix,
+        activation1_matrix,
+        z2_matrix,
+        activation2_matrix,
+        hidden_weights,
+        hidden_bias,
+        output_weights,
+        output_bias,
+        learning_rate
+    )
+
+
+
+      
+
+# well this is the perfect weight for out xor.........
+
+# Result shape: 1x2
+# [[-2.8898877811082087, -3.039253237286227]]
+# [[-2.8898877811082087, -3.039253237286227]]
+# Result shape: 1x1
+# [[-2.7273419818345346]]
+# [[-2.7273419818345346]]

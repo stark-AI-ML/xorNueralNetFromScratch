@@ -54,6 +54,11 @@ def applyActivation(A, fx):
 
     return activated
 
+
+
+
+
+
 def forward_layer(nuerons_val, hidden_weights, bias, fx):
 
     # rows = len(nuerons_val)
@@ -62,6 +67,7 @@ def forward_layer(nuerons_val, hidden_weights, bias, fx):
     #  nuerons shape : [1,2] , weight shape : [2,2] || [2,1]
 
     z_matrix = multAndBias(nuerons_val, hidden_weights, bias)
+    
     activation_matrix = applyActivation(z_matrix,fx)
     print(z_matrix)
 
